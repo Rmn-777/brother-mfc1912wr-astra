@@ -1,0 +1,33 @@
+.TH BROTHER_LPDWRAPPER_MFC1910W 8 "2026-12-12" "brother-mfc1912wr" "System Administration"
+.SH NAME
+brother_lpdwrapper_MFC1910W \- CUPS filter for Brother MFC-1912WR / MFC-1910W
+.SH SYNOPSIS
+.B brother_lpdwrapper_MFC1910W
+.I job-id user title copies options
+.RI [ file ]
+.SH DESCRIPTION
+CUPS filter of the package
+.BR brother-mfc1912wr .
+Takes PostScript from standard input or from
+.IR file ,
+applies the job options with
+.BR brcupsconfig4 (1)
+and converts it with Ghostscript (device
+.BR bit )
+and the Brother converter
+.B rawtobr3
+to the printer data.
+.SH DIAGNOSTICS
+Messages go to the standard error stream and end up in
+.IR /var/log/cups/error_log .
+A missing 32-bit loader is reported as a job error: the converter
+.B rawtobr3
+is a 32-bit Linux program and needs the package
+.BR libc6-i386 .
+.TP
+.B force-debug=1|2|3|4
+Job option that switches on the debug output of the driver.
+.SH SEE ALSO
+.BR brother-mfc-diag (1),
+.BR brother-mfc-setup (1),
+.BR cupsd (8)

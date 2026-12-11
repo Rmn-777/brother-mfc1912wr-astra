@@ -1,0 +1,810 @@
+{
+ "package": "brother-mfc1912wr",
+ "version": "1.0.0-1",
+ "architecture": "amd64",
+ "deb": "brother-mfc1912wr_1.0.0-1_amd64.deb",
+ "sha256": "93bc3389265286ae89c60f9c029de4081bf97bf2471824e5a33e919db3c592a0",
+ "size": 122540,
+ "source_date_epoch": 1797033600,
+ "vendor": [
+  {
+   "file": "mfc1910wlpr-3.0.1-1.i386.deb",
+   "version": "3.0.1-1",
+   "sha256": "8d4bf426c2398226b83e925379210745f50597c967ddcf55cca7800b7e5d148a"
+  },
+  {
+   "file": "mfc1910wcupswrapper-3.0.1-1.i386.deb",
+   "version": "3.0.1-1",
+   "sha256": "7334e5f7fc9906d9e54b6c2a85085d1c18b8c0d0c46e1227ef9b6175138c07b5"
+  },
+  {
+   "file": "brscan4-0.4.11-1.amd64.deb",
+   "version": "0.4.11-1",
+   "sha256": "027b73648722ac8c8eb1a9c419d284a6562cc763feac9740a2b75a683b092972"
+  }
+ ],
+ "conffiles": [
+  "/etc/opt/brother/scanner/brscan4/Brsane4.ini",
+  "/etc/opt/brother/scanner/brscan4/brsanenetdevice4.cfg",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_1.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_10.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_11.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_12.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_13.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_14.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_15.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_16.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_17.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_18.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_19.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_2.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_20.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_21.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_22.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_23.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_24.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_25.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_26.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_27.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_3.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_4.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_5.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_6.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_7.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_8.ini",
+  "/etc/opt/brother/scanner/brscan4/models4/ext_9.ini",
+  "/etc/sane.d/dll.d/brother4"
+ ],
+ "files": [
+  {
+   "path": "/etc/opt/brother",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/etc/opt/brother/scanner",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/Brsane4.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "dfdf227ab9fb394516d5d26dc85ce7ed79a32210401a6322fa79c62d580b9495",
+   "size": 974,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/brsanenetdevice4.cfg",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070",
+   "size": 2,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_1.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "7a0c9105d2028bcf2b9391d990abeb3d6fb8caa0e3470aaf7eb5f045fe2278de",
+   "size": 578,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_10.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "04bf1161cf453c4093fbb84b4c4619f298326d55b0b81755f960f14365f0e05d",
+   "size": 224,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_11.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "a2713e4b158e3b8705b9751f1db46ad95d3d71cdf193d99c8b7b905c0beef862",
+   "size": 1212,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_12.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "72fd817923b65dec41604b35226f1b0e0230701c78eb9d4de84ccf40c2289649",
+   "size": 528,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_13.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "942a001176981f48256c8cd43b9b2663b58c35f24e5a0c1a1bfbab08c898db7f",
+   "size": 432,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_14.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "494093dea0ebe8777391fd590e57e32691948fe2db906ff5a32336d9281faac5",
+   "size": 691,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_15.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "1b42e43f7f1f24e9bcd0cffc80caa3e4c5cae1e76e3fa61437482da8f3de9910",
+   "size": 182,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_16.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "bd8bae9deec9be74797a1f5e4b92f5b3d53beb052cf96220b413f3be6a25952a",
+   "size": 1098,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_17.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "578991561c8215bf4d4e802b9d9306c245d355467abdacf6c16586385aac3ad1",
+   "size": 684,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_18.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "06c6613ef75f60c34f390ae46d28a05d4f726a7c80ba067b17471c7170386800",
+   "size": 232,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_19.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "635576a540ac1beb8f4389374056c106e93ee624afcaaaafbef85b78f272bb54",
+   "size": 55,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_2.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "41e5710bede08beacdb5b69ba5e28dcbe3d540eea7f159426fb4978001134714",
+   "size": 79,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_20.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "9652255e21b5640dc31032a99910c2356da8589e588f5d9dc9dc1c3d972e0d11",
+   "size": 1686,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_21.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "cfa7abe3d80c269c73c7c6f463ce01309df3c14bbec7a30fccfddb0e1b6b6c50",
+   "size": 653,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_22.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "bd13277d4a03dfb8e7369cd57eb139c9992e32f66bba40696f987684aa187652",
+   "size": 446,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_23.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "ceeea6f7207a968b8d073fd14d5dfd7adda39783cafaf22a14ce3c914dacbac1",
+   "size": 350,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_24.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "fd440caae55c42a63c7ab458d19cd7825df6f37b0fd2d2f225672dd0b48e8bd8",
+   "size": 174,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_25.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "04f1874b147cac708fef60de17d77e3e535b525573a98947127b6d6246931810",
+   "size": 146,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_26.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "5f727518a5ce9c2a38d4e8a6fcd9ebebb6f931a8dccb66841d98fe9396c22fce",
+   "size": 82,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_27.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "e7ad76373e6e47adc4c0a78f635d5be51b09c7ed053df750fb33a4c7da3d5483",
+   "size": 83,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_3.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "67f66f9f5f39cbdc7af51952d4b98275d3f72e4b178096274e6e6e9fb8df62cb",
+   "size": 676,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_4.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "5cbb49eb212e53f39bc1e6dcad160b786d9870c18fdb49e35f93f559c055882d",
+   "size": 541,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_5.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "1ce286a51c2e752cf7068f58dbccc96abe3d227fa93081333d0fd60b102a7318",
+   "size": 103,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_6.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "eefde4793e1eafcf5aa66752409a99a86251c7707f273d549f8e5a8640169f6a",
+   "size": 213,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_7.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "0ebe5576d7442161b407a256741585e8d1f516af9745c47f291d7c023da2f164",
+   "size": 667,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_8.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "2d7edd70e7a7614954bc90e17a030ecd23a2074ea9cc2abe694ad992a009b939",
+   "size": 426,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/opt/brother/scanner/brscan4/models4/ext_9.ini",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "a93dcb18a6bac0d2aa2b74d6321ed6201ff5079611937f9b435b931510ee22b1",
+   "size": 141,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/etc/sane.d/dll.d/brother4",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "96705d20653a7e62c937eedff681f84e5520532862d2ad9bc5e82756f2f19780",
+   "size": 163,
+   "origin": "src",
+   "vendor_modified": false
+  },
+  {
+   "path": "/lib/udev/rules.d/59-brother-mfc1912wr.rules",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "726870d66369c632f47e0a5c175907f5232999fb9bbf244a7958d7287491f6c2",
+   "size": 1017,
+   "origin": "src",
+   "vendor_modified": false
+  },
+  {
+   "path": "/opt/brother",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/opt/brother/Printers",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/opt/brother/Printers/MFC1910W",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/opt/brother/Printers/MFC1910W/cupswrapper",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/opt/brother/Printers/MFC1910W/cupswrapper/brcupsconfig4",
+   "kind": "file",
+   "mode": "0755",
+   "target": null,
+   "sha256": "8b306ff8f2ffd2cad3df89b9335214d3c263d526232478da6d1e8f6558f8aa52",
+   "size": 20226,
+   "origin": "vendor:mfc1910wcupswrapper-3.0.1-1.i386.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/opt/brother/Printers/MFC1910W/inf",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/opt/brother/Printers/MFC1910W/inf/brMFC1910Wfunc",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "b86195a580576957389670e7df388a4ba24d0390d3dba82090e4016e2ae47105",
+   "size": 838,
+   "origin": "vendor:mfc1910wlpr-3.0.1-1.i386.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/opt/brother/Printers/MFC1910W/inf/brMFC1910Wrc",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "9ba48bc947e4151763421ef15f5687a45b768aa84380772e52ef093cca52b2dc",
+   "size": 167,
+   "origin": "vendor:mfc1910wlpr-3.0.1-1.i386.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/opt/brother/Printers/MFC1910W/inf/paperinf",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "19721e1c6ac9106d297d382102c0817589d241b0489bd8e26cd89299d235e6bd",
+   "size": 517,
+   "origin": "vendor:mfc1910wlpr-3.0.1-1.i386.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/opt/brother/Printers/MFC1910W/lpd",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/opt/brother/Printers/MFC1910W/lpd/filter_MFC1910W",
+   "kind": "file",
+   "mode": "0755",
+   "target": null,
+   "sha256": "8003f3b7bd46fd0c23752907440875cf407976fb67fe52a22e075a336e9eda80",
+   "size": 1851,
+   "origin": "vendor:mfc1910wlpr-3.0.1-1.i386.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/opt/brother/Printers/MFC1910W/lpd/psconvert2",
+   "kind": "file",
+   "mode": "0755",
+   "target": null,
+   "sha256": "782e59b9809f609317d41e2cf173bf20b7f62b9f3972599c4a43ba9f672ceb72",
+   "size": 1280,
+   "origin": "vendor:mfc1910wlpr-3.0.1-1.i386.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/opt/brother/Printers/MFC1910W/lpd/rawtobr3",
+   "kind": "file",
+   "mode": "0755",
+   "target": null,
+   "sha256": "7a22886da662131ec82a7acba036ff69f8380f4200950a3a540c1afcc99a073f",
+   "size": 50666,
+   "origin": "vendor:mfc1910wlpr-3.0.1-1.i386.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/opt/brother/scanner",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/opt/brother/scanner/brscan4",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/opt/brother/scanner/brscan4/Brsane4.ini",
+   "kind": "link",
+   "mode": null,
+   "target": "/etc/opt/brother/scanner/brscan4/Brsane4.ini",
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/opt/brother/scanner/brscan4/brsaneconfig4",
+   "kind": "file",
+   "mode": "0755",
+   "target": null,
+   "sha256": "cf6928873bb5dfd8887d2d2746ccafc01f91e8d823258e00a3a1e5ff89482f5c",
+   "size": 24520,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/opt/brother/scanner/brscan4/brsanenetdevice4.cfg",
+   "kind": "link",
+   "mode": null,
+   "target": "/etc/opt/brother/scanner/brscan4/brsanenetdevice4.cfg",
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/opt/brother/scanner/brscan4/brscan_cnetconfig",
+   "kind": "file",
+   "mode": "0755",
+   "target": null,
+   "sha256": "49803a33aff754ba688c8c5d687ea6e251a155d616a5875a1b542aa6fb93ec65",
+   "size": 31296,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/opt/brother/scanner/brscan4/models4",
+   "kind": "link",
+   "mode": null,
+   "target": "/etc/opt/brother/scanner/brscan4/models4",
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/usr/bin/brother-mfc-diag",
+   "kind": "file",
+   "mode": "0755",
+   "target": null,
+   "sha256": "4d5cb5bdc111ec705e888849f66e3c812270f47a1c270564e05d4beb83ad51de",
+   "size": 9619,
+   "origin": "src",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/bin/brother-mfc-setup",
+   "kind": "file",
+   "mode": "0755",
+   "target": null,
+   "sha256": "29f4e12e01fc2351d39949bb79a314e9b6e472faf5b39de8b68c67894931b759",
+   "size": 10419,
+   "origin": "src",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/bin/brsaneconfig4",
+   "kind": "link",
+   "mode": null,
+   "target": "/opt/brother/scanner/brscan4/brsaneconfig4",
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/usr/lib/cups/filter/brother_lpdwrapper_MFC1910W",
+   "kind": "file",
+   "mode": "0755",
+   "target": null,
+   "sha256": "0a1694995254aed474be1b6324086276a29085c0be4289f1c7de58bb0a8482ce",
+   "size": 4718,
+   "origin": "src",
+   "vendor_modified": true
+  },
+  {
+   "path": "/usr/lib/x86_64-linux-gnu/sane/libsane-brother4.so",
+   "kind": "link",
+   "mode": null,
+   "target": "libsane-brother4.so.1",
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/usr/lib/x86_64-linux-gnu/sane/libsane-brother4.so.1",
+   "kind": "link",
+   "mode": null,
+   "target": "libsane-brother4.so.1.0.7",
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/usr/lib/x86_64-linux-gnu/sane/libsane-brother4.so.1.0.7",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "7a658823751ec032ac9b58283c2715e5bf81dd91c9b15420dc830059bbdecfda",
+   "size": 198904,
+   "origin": "vendor:brscan4-0.4.11-1.amd64.deb",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/share/doc/brother-mfc1912wr",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/usr/share/doc/brother-mfc1912wr/LICENSES",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/usr/share/doc/brother-mfc1912wr/LICENSES/Brother-License-Agreement.txt",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "b039f5b9cf9aa550abd239ef74de7f5fc5c3ad164a7574050510a58deeddf4fd",
+   "size": 1887,
+   "origin": "LICENSES/Brother-License-Agreement.txt",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/share/doc/brother-mfc1912wr/LICENSES/GPL-2.0.txt",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+   "size": 17984,
+   "origin": "LICENSES/GPL-2.0.txt",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/share/doc/brother-mfc1912wr/README.md",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "a733b378232676c003a85034235f4dbb43810f028d179c79c01dd2b89b4ff119",
+   "size": 10940,
+   "origin": "README.md",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/share/doc/brother-mfc1912wr/THIRD-PARTY.md",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "1b6cee07f6206fb5ecdb546f1e7f3e652c0dcf5622d478135251fdefdeb94ffc",
+   "size": 6347,
+   "origin": "THIRD-PARTY.md",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/share/doc/brother-mfc1912wr/changelog.Debian.gz",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "361844fa0caa28b1261c13187c5d270fd31d2f92ca1016bd48f1af2061b06fde",
+   "size": 412,
+   "origin": "debian/changelog",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/share/doc/brother-mfc1912wr/copyright",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "4ce4f1fb2bfbb7f352b2c9153f97048a26236efbe9518470a0bad16f34e87198",
+   "size": 5000,
+   "origin": "debian/copyright",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/share/man/man1/brother-mfc-diag.1.gz",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "8236e39ab66dd348677081e7692da666ca81a9e8d528ff1b03f26c8e5f7f51a4",
+   "size": 520,
+   "origin": "src/man/brother-mfc-diag.1",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/share/man/man1/brother-mfc-setup.1.gz",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "aa3d1a5470170ab761974bf5c4a0c5e3b221c0d0da3c7e3749de503c521c9563",
+   "size": 817,
+   "origin": "src/man/brother-mfc-setup.1",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/share/man/man8/brother_lpdwrapper_MFC1910W.8.gz",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "97722f12e89b3e65ee18f53f2d958790dfd3468418e4c1a54a10715b01789b9f",
+   "size": 568,
+   "origin": "src/man/brother_lpdwrapper_MFC1910W.8",
+   "vendor_modified": false
+  },
+  {
+   "path": "/usr/share/ppd/brother",
+   "kind": "dir",
+   "mode": "0755",
+   "target": null,
+   "sha256": null,
+   "size": null,
+   "origin": null,
+   "vendor_modified": null
+  },
+  {
+   "path": "/usr/share/ppd/brother/brother-MFC-1912WR-cups-en.ppd",
+   "kind": "file",
+   "mode": "0644",
+   "target": null,
+   "sha256": "b81810856f0d674516c4a74e60a98c528c07938c6f586d1b4d5f30db2b1ca930",
+   "size": 11166,
+   "origin": "vendor:mfc1910wcupswrapper-3.0.1-1.i386.deb",
+   "vendor_modified": true
+  }
+ ]
+}

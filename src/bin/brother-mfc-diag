@@ -1,0 +1,303 @@
+#!/bin/bash
+# brother-mfc-diag - check the installation of the brother-mfc1912wr package
+# and the presence of the Brother MFC-1912WR / MFC-1910W.
+#
+# Usage:
+#   brother-mfc-diag            full check
+#   brother-mfc-diag --usb      USB devices only
+#   brother-mfc-diag --help
+#
+# Exit code 0: nothing failed.  Exit code 1: at least one check failed.
+# [WARN] lines need attention but are not counted as failures.
+# The check of the USB device node applies to the user running this script:
+# run it as the user who is going to scan, not only as root.
+
+PACKAGE=brother-mfc1912wr
+MODEL=MFC1910W
+BASE=/opt/brother/Printers/$MODEL
+BACKEND=/usr/lib/x86_64-linux-gnu/sane/libsane-brother4.so.1
+FILTER=/usr/lib/cups/filter/brother_lpdwrapper_$MODEL
+PPD=/usr/share/ppd/brother/brother-MFC-1912WR-cups-en.ppd
+UDEV_RULE=/lib/udev/rules.d/59-brother-mfc1912wr.rules
+DLLD=/etc/sane.d/dll.d/brother4
+NETCFG=/etc/opt/brother/scanner/brscan4/brsanenetdevice4.cfg
+VID=04f9
+PID=035d
+
+ok_n=0
+bad_n=0
+warn_n=0
+
+ok() {
+    echo "  [ OK ] $*"
+    ok_n=$((ok_n + 1))
+}
+
+bad() {
+    echo "  [FAIL] $*" >&2
+    bad_n=$((bad_n + 1))
+}
+
+warn() {
+    echo "  [WARN] $*" >&2
+    warn_n=$((warn_n + 1))
+}
+
+sect() {
+    echo
+    echo "== $* =="
+}
+
+have() {
+    command -v "$1" >/dev/null 2>&1
+}
+
+pkg_version() {
+    local v
+    v=$(dpkg-query -W -f='${Version}' "$1" 2>/dev/null)
+    echo "${v:-none}"
+}
+
+is_installed() {
+    [ "$(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null)" = installed ]
+}
+
+check_system() {
+    local f
+    for f in /etc/astra_version /etc/astra/build_version /etc/lsb-release; do
+        if [ -r "$f" ]; then
+            echo "  $f: $(tr '\n' ' ' <"$f")"
+        fi
+    done
+    echo "  kernel: $(uname -srm)"
+    if [ "$(uname -m)" = x86_64 ]; then
+        ok "platform x86_64"
+    else
+        bad "platform $(uname -m): the package $PACKAGE is built for x86_64"
+    fi
+    if is_installed "$PACKAGE"; then
+        ok "package $PACKAGE $(pkg_version "$PACKAGE")"
+    else
+        bad "package $PACKAGE is not installed"
+    fi
+}
+
+check_runtime() {
+    local kconfig rc out
+    if [ -e /lib/ld-linux.so.2 ]; then
+        ok "32-bit loader /lib/ld-linux.so.2 -> $(readlink -f /lib/ld-linux.so.2)"
+    else
+        bad "32-bit loader /lib/ld-linux.so.2 is missing: install the package libc6-i386"
+    fi
+    if is_installed libc6-i386; then
+        ok "package libc6-i386 $(pkg_version libc6-i386)"
+    else
+        warn "package libc6-i386 is not installed (it is in the main repository of Astra Linux 1.8)"
+    fi
+    kconfig="/boot/config-$(uname -r)"
+    if [ -r "$kconfig" ]; then
+        if grep -qx 'CONFIG_IA32_EMULATION=y' "$kconfig"; then
+            ok "kernel configuration has CONFIG_IA32_EMULATION=y"
+        else
+            warn "kernel configuration has no CONFIG_IA32_EMULATION=y: 32-bit programs may not start"
+        fi
+    fi
+    if [ -x "$BASE/lpd/rawtobr3" ]; then
+        out=$("$BASE/lpd/rawtobr3" </dev/null 2>&1 >/dev/null)
+        rc=$?
+        case $rc in
+            126) bad "the kernel does not run the 32-bit converter rawtobr3: ${out#*: }" ;;
+            127) bad "the 32-bit loader for rawtobr3 is not found: ${out#*: }" ;;
+            *) ok "the 32-bit converter rawtobr3 starts (exit code $rc without data is normal)" ;;
+        esac
+    else
+        bad "$BASE/lpd/rawtobr3 is missing or not executable"
+    fi
+}
+
+check_print() {
+    local f perm n=0 ppd
+    for f in "$FILTER" "$BASE/lpd/rawtobr3" "$BASE/lpd/filter_$MODEL" \
+             "$BASE/lpd/psconvert2" "$BASE/cupswrapper/brcupsconfig4"; do
+        if [ ! -e "$f" ]; then
+            bad "missing $f"
+            continue
+        fi
+        perm=$(stat -c '%U:%G %a' "$f" 2>/dev/null)
+        case $perm in
+            "root:root 755") ok "$f" ;;
+            *) bad "$f has $perm, expected root:root 755" ;;
+        esac
+    done
+    if [ -r "$PPD" ]; then
+        ok "PPD $PPD"
+    else
+        bad "missing $PPD"
+    fi
+    if have gs; then
+        ok "ghostscript $(gs --version 2>/dev/null)"
+        if gs -h 2>/dev/null | tr ' ' '\n' | grep -qx bit; then
+            ok "ghostscript device 'bit' is available"
+        else
+            bad "ghostscript has no device 'bit' (the driver needs it)"
+        fi
+    else
+        bad "ghostscript is not installed: install the package ghostscript"
+    fi
+    if ! have lpstat; then
+        bad "CUPS tools are not installed: install the package cups"
+        return
+    fi
+    if ! lpstat -r >/dev/null 2>&1; then
+        bad "CUPS is not running: systemctl status cups"
+        return
+    fi
+    ok "CUPS is running"
+    for ppd in /etc/cups/ppd/*.ppd; do
+        if [ -r "$ppd" ] && grep -q "brother_lpdwrapper_$MODEL" "$ppd"; then
+            n=$((n + 1))
+            echo "  queue ${ppd##*/}: $(grep -m1 '^\*NickName' "$ppd" | cut -c12-)"
+        fi
+    done
+    if [ "$n" -gt 0 ]; then
+        ok "$n print queue(s) use this driver"
+    else
+        warn "no print queue uses this driver yet: brother-mfc-setup usb  (or: brother-mfc-setup net --ip A.B.C.D)"
+    fi
+}
+
+check_sane() {
+    local out
+    if [ -e "$BACKEND" ]; then
+        ok "SANE backend $BACKEND"
+    else
+        bad "missing $BACKEND"
+    fi
+    if [ -r "$DLLD" ] && grep -qx brother4 "$DLLD"; then
+        ok "backend brother4 is enabled by $DLLD"
+    else
+        bad "backend brother4 is not enabled: $DLLD must contain the line 'brother4'"
+    fi
+    if have ldd; then
+        out=$(ldd "$BACKEND" 2>&1 | grep 'not found' | tr -s ' ' | tr '\n' ';')
+        if [ -n "$out" ]; then
+            bad "the backend needs libraries that are missing: $out"
+        else
+            ok "all libraries of the backend are present"
+        fi
+    fi
+    if have ldconfig && ldconfig -p 2>/dev/null | grep -q 'libusb-1.0.so.0'; then
+        ok "libusb-1.0.so.0 is present (the backend loads it at run time)"
+    else
+        bad "libusb-1.0.so.0 is missing: install the package libusb-1.0-0"
+    fi
+    if [ -r "$UDEV_RULE" ]; then
+        ok "udev rule $UDEV_RULE"
+    else
+        bad "missing udev rule $UDEV_RULE"
+    fi
+    if grep -qx 'brother4' /etc/sane.d/dll.conf 2>/dev/null; then
+        warn "the backend is also listed in /etc/sane.d/dll.conf; remove that line, $DLLD is enough"
+    fi
+    if [ -x /usr/bin/brsaneconfig4 ]; then
+        ok "/usr/bin/brsaneconfig4"
+    else
+        bad "/usr/bin/brsaneconfig4 is missing or not executable"
+    fi
+    if ! have scanimage; then
+        warn "scanimage is not installed: install the package sane-utils"
+        return
+    fi
+    out=$(scanimage -L 2>&1)
+    echo "$out" | sed 's/^/  /'
+    if echo "$out" | grep -q 'brother4:'; then
+        ok "SANE sees the scanner as user $(id -un)"
+    else
+        warn "SANE does not see the scanner as user $(id -un): the device is switched off, not connected, or not accessible"
+    fi
+}
+
+check_usb() {
+    local d vid pid product serial bus dev node found=0
+    if [ ! -d /sys/bus/usb/devices ]; then
+        warn "there is no /sys/bus/usb/devices"
+        return
+    fi
+    for d in /sys/bus/usb/devices/*; do
+        [ -r "$d/idVendor" ] || continue
+        vid=$(cat "$d/idVendor" 2>/dev/null)
+        [ "$vid" = "$VID" ] || continue
+        pid=$(cat "$d/idProduct" 2>/dev/null)
+        product=$(cat "$d/product" 2>/dev/null)
+        serial=$(cat "$d/serial" 2>/dev/null)
+        bus=$(cat "$d/busnum" 2>/dev/null)
+        dev=$(cat "$d/devnum" 2>/dev/null)
+        found=$((found + 1))
+        echo "  $vid:$pid  $product  serial=$serial"
+        if [ "$pid" != "$PID" ]; then
+            warn "$vid:$pid is not the MFC-1912WR / MFC-1910W ($VID:$PID), this package does not support it"
+            continue
+        fi
+        node=$(printf '/dev/bus/usb/%03d/%03d' "$bus" "$dev")
+        if [ ! -e "$node" ]; then
+            warn "device node $node does not exist"
+            continue
+        fi
+        echo "    node: $node  $(stat -c '%A %U:%G' "$node")"
+        if have getfacl; then
+            getfacl -p "$node" 2>/dev/null | grep -v '^#' | tr -s ' \n' ' ' | sed 's/^/    acl: /'
+            echo
+        fi
+        if [ -r "$node" ] && [ -w "$node" ]; then
+            ok "user $(id -un) can open the scanner device $node"
+        else
+            warn "user $(id -un) cannot open $node: add the user to the group 'scanner' and log in again"
+        fi
+    done
+    if [ "$found" -eq 0 ]; then
+        warn "no Brother device on USB: it is switched off, or connected by the network only"
+    fi
+}
+
+check_net() {
+    if [ -r "$NETCFG" ] && grep -q '^DEVICE=' "$NETCFG"; then
+        echo "  registered network scanners:"
+        sed 's/^/    /' "$NETCFG" | grep -- '^    DEVICE='
+        ok "network scanners are registered"
+    else
+        echo "  no network scanners are registered (brother-mfc-setup net --ip A.B.C.D)"
+    fi
+}
+
+only_usb=0
+case ${1:-} in
+    "") ;;
+    --usb) only_usb=1 ;;
+    -h | --help) sed -n '/^# brother-mfc-diag - /,/^# The check/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "brother-mfc-diag: unknown option '$1'" >&2; exit 2 ;;
+esac
+
+echo "brother-mfc-diag: Brother MFC-1912WR / MFC-1910W, package $PACKAGE, user $(id -un), $(date '+%Y-%m-%d %H:%M')"
+if [ "$only_usb" = 1 ]; then
+    sect "USB devices of Brother"
+    check_usb
+else
+    sect "system"
+    check_system
+    sect "32-bit runtime for the print filter"
+    check_runtime
+    sect "print filter, Ghostscript, CUPS"
+    check_print
+    sect "SANE"
+    check_sane
+    sect "USB devices of Brother"
+    check_usb
+    sect "network scanners"
+    check_net
+    sect "result"
+    echo "  passed: $ok_n   failed: $bad_n   warnings: $warn_n"
+fi
+if [ "$bad_n" -gt 0 ]; then
+    exit 1
+fi
+exit 0

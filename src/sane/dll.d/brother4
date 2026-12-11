@@ -1,0 +1,3 @@
+# brother-mfc1912wr: scanner of Brother MFC-1912WR / MFC-1910W (SANE backend "brother4").
+# Snippet for the SANE dynamic backend loader, see dll.conf(5).
+brother4

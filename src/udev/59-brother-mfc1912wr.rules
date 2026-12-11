@@ -1,0 +1,17 @@
+# brother-mfc1912wr: USB access to the scanner part of Brother MFC-1912WR / MFC-1910W.
+#
+# The MFP is one composite USB device 04f9:035d:
+#   interface 01 - scanner (vendor specific class ff/ff/ff), used by the SANE backend "brother4"
+#   interface 02 - printer (usblp), used by CUPS
+#
+# The first matching rule marks the device for SANE (libsane_matched), so the rules
+# shipped with libsane1 apply to it too (no USB autosuspend, ACL for group "scanner").
+# The second rule sets the permissions of the device node itself, so access does not
+# depend on those rules.  Users must be in the group "scanner" or work in the active
+# local session (uaccess) and re-login once after being added.
+
+ACTION=="remove", GOTO="brother_mfc1912wr_end"
+SUBSYSTEM!="usb", GOTO="brother_mfc1912wr_end"
+ATTRS{idVendor}=="04f9", ATTRS{idProduct}=="035d", ENV{libsane_matched}="yes"
+ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="04f9", ATTRS{idProduct}=="035d", MODE="0660", GROUP="scanner", TAG+="uaccess"
+LABEL="brother_mfc1912wr_end"

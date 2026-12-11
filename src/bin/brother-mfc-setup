@@ -1,0 +1,325 @@
+#!/bin/bash
+# brother-mfc-setup - print queues, network scanners and a test page for
+# Brother MFC-1912WR / MFC-1910W series on CUPS + SANE.
+#
+# Usage:
+#   brother-mfc-setup list
+#   brother-mfc-setup usb    [--prefix NAME] [--share]
+#   brother-mfc-setup net    --ip A.B.C.D [--name NAME] [--uri URI] [--share]
+#   brother-mfc-setup remove --name NAME
+#   brother-mfc-setup test   [--name NAME]
+#   brother-mfc-setup help | version
+#
+# The environment variable BROTHER_MFC_DRYRUN=1 prints the commands instead of
+# running them (for tests and for looking beforehand).
+
+PACKAGE=brother-mfc1912wr
+PPD=/usr/share/ppd/brother/brother-MFC-1912WR-cups-en.ppd
+MODEL=MFC-1910W          # name of the device in the brscan4 model table
+LPD_QUEUE=BINARY_P1      # LPD queue name used by Brother's own installer
+DEFAULT_PREFIX=MFC1912WR
+DRYRUN=${BROTHER_MFC_DRYRUN:-0}
+
+die() {
+    echo "brother-mfc-setup: $*" >&2
+    exit 1
+}
+
+info() {
+    echo "  $*"
+}
+
+have() {
+    command -v "$1" >/dev/null 2>&1
+}
+
+is_admin() {
+    [ "$(id -u)" -eq 0 ] && return 0
+    id -nG 2>/dev/null | tr ' ' '\n' | grep -qx lpadmin
+}
+
+need_admin() {
+    is_admin || die "run it as root (sudo) or from the lpadmin group"
+}
+
+run() {
+    if [ "$DRYRUN" = 1 ]; then
+        printf '    '
+        printf '%q ' "$@"
+        printf '\n'
+        return 0
+    fi
+    "$@"
+}
+
+pkg_version() {
+    local v
+    v=$(dpkg-query -W -f='${Version}' "$PACKAGE" 2>/dev/null)
+    echo "${v:-unknown}"
+}
+
+valid_ip() {
+    local ip=$1 o
+    [[ $ip =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || return 1
+    for o in ${ip//./ }; do
+        ((10#$o <= 255)) || return 1
+    done
+    return 0
+}
+
+valid_name() {
+    [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]
+}
+
+# queue name -> device uri (empty when there is no such queue)
+queue_uri() {
+    LC_ALL=C lpstat -v 2>/dev/null |
+        awk -v q="$1" '$1 == "device" && $3 == q ":" { print $4 }'
+}
+
+# device uri -> queue name (empty when the uri is not used)
+queue_by_uri() {
+    LC_ALL=C lpstat -v 2>/dev/null |
+        awk -v u="$1" '$1 == "device" && $3 ~ /:$/ { q = substr($3, 1, length($3) - 1); if ($4 == u) print q }'
+}
+
+usb_uris() {
+    LC_ALL=C lpinfo -v 2>/dev/null |
+        awk '$1 == "direct" && $2 ~ /^usb:/ { print $2 }' | grep -i 'MFC-1910W'
+}
+
+# last 4 characters of the serial number from a usb uri, upper case
+serial_suffix() {
+    local s=${1##*serial=}
+    s=${s%%\?*}
+    s=${s//[^A-Za-z0-9]/}
+    if [ ${#s} -ge 1 ]; then
+        printf '%s' "${s: -4}" | tr '[:lower:]' '[:upper:]'
+    fi
+}
+
+unique_name() {                # base -> base, base-2, base-3, ...
+    local base=$1 n=$1 i=2
+    while [ -n "$(queue_uri "$n")" ]; do
+        n="$base-$i"
+        i=$((i + 1))
+    done
+    printf '%s' "$n"
+}
+
+create_queue() {               # name uri share(0|1)
+    local name=$1 uri=$2 share=${3:-0}
+    info "print queue '$name' -> $uri"
+    run lpadmin -p "$name" -E -v "$uri" -m "$PPD" \
+        -o "printer-is-shared=$([ "$share" = 1 ] && echo true || echo false)" \
+        -o media=A4 || die "cannot create the print queue '$name'"
+}
+
+test_page() {                  # file ('-' = stdout), queue
+    local out=$1 queue=$2 host date version i size y
+    host=$(hostname 2>/dev/null || echo unknown)
+    date=$(date '+%Y-%m-%d %H:%M')
+    version=$(pkg_version)
+    ps_escape() {
+        local s=$1
+        s=${s//\\/\\\\}
+        s=${s//(/\\(}
+        s=${s//)/\\)}
+        printf '%s' "$s"
+    }
+    local page
+    page=$(
+        cat <<EOF
+%!PS-Adobe-3.0
+%%Title: Brother MFC-1912WR / MFC-1910W test page
+%%Pages: 1
+%%Page: 1 1
+/Helvetica findfont 22 scalefont setfont
+60 770 moveto (Brother MFC-1912WR / MFC-1910W - test page) show
+/Helvetica findfont 11 scalefont setfont
+60 748 moveto (Print queue: $(ps_escape "$queue")) show
+60 732 moveto (Computer: $(ps_escape "$host")) show
+60 716 moveto (Date: $(ps_escape "$date")) show
+60 700 moveto (Package: $PACKAGE $version) show
+EOF
+        for i in 0 1 2 3 4 5 6 7 8 9 10; do
+            printf '%d 10 div setgray %d 610 45 36 rectfill\n' "$i" $((60 + i * 45))
+        done
+        printf '0 setgray /Helvetica findfont 8 scalefont setfont\n'
+        for i in 0 1 2 3 4 5 6 7 8 9 10; do
+            printf '%d 600 moveto (%d0%%) show\n' $((60 + i * 45 + 16)) "$i"
+        done
+        for size in 6 7 8 9 10 12 14 18; do
+            printf '/Helvetica findfont %d scalefont setfont 60 %d moveto (%d pt: The quick brown fox jumps over the lazy dog. 0123456789) show\n' \
+                "$size" $((560 - (size - 6) * 14)) "$size"
+        done
+        printf '0 setgray 0.4 setlinewidth\n'
+        for ((y = 360; y >= 240; y -= 4)); do
+            printf '60 %d moveto 535 %d lineto stroke\n' "$y" "$y"
+        done
+        printf '0.5 setgray 1 setlinewidth 60 200 moveto 535 200 lineto stroke\n'
+        printf '0 setgray 2 setlinewidth 20 20 moveto 575 20 lineto 575 822 lineto 20 822 lineto closepath stroke\n'
+        printf '/Helvetica findfont 9 scalefont setfont 60 40 moveto (31 lines from 1 pt, a grey line and a frame must be visible.) show\n'
+        printf 'showpage\n%%%%EOF\n'
+        )
+    if [ "$out" = "-" ]; then
+        printf '%s\n' "$page"
+    else
+        printf '%s\n' "$page" >"$out"
+    fi
+}
+
+cmd_list() {
+    local uri n=0
+    echo "== print queues =="
+    LC_ALL=C lpstat -v 2>/dev/null |
+        awk '$1 == "device" { q = $3; sub(/:$/, "", q); $1 = $2 = $3 = ""; sub(/^ +/, ""); print "  " q " -> " $0 }'
+    echo "== Brother MFC-1910W devices on USB =="
+    if is_admin; then
+        while read -r uri; do
+            if [ -n "$uri" ]; then
+                n=$((n + 1))
+                echo "  $uri"
+            fi
+        done < <(usb_uris)
+        if [ "$n" -eq 0 ]; then
+            echo "  none found (is the device switched on and connected?)"
+        fi
+    else
+        echo "  shown only to the administrator (root, lpadmin)"
+    fi
+    echo "== scanners seen by SANE as user $(id -un) =="
+    if have scanimage; then
+        scanimage -L 2>&1 | sed 's/^/  /'
+    else
+        echo "  scanimage is not installed (package sane-utils)"
+    fi
+}
+
+cmd_usb() {
+    local prefix=$DEFAULT_PREFIX share=0 uri q name created=0 seen=0 index=0
+    while [ $# -gt 0 ]; do
+        case $1 in
+            --prefix) prefix=$2; shift 2 ;;
+            --share) share=1; shift ;;
+            *) die "unknown option '$1' for usb" ;;
+        esac
+    done
+    valid_name "$prefix" || die "'$prefix' cannot be used as a queue name"
+    need_admin
+    while read -r uri; do
+        [ -n "$uri" ] || continue
+        seen=$((seen + 1))
+        index=$((index + 1))
+        q=$(queue_by_uri "$uri")
+        if [ -n "$q" ]; then
+            info "already set up: $q -> $uri"
+            continue
+        fi
+        name="$prefix-$(serial_suffix "$uri")"
+        if [ "$name" = "$prefix-" ]; then
+            name="$prefix-$index"
+        fi
+        create_queue "$(unique_name "$name")" "$uri" "$share"
+        created=$((created + 1))
+    done < <(usb_uris)
+    if [ "$seen" -eq 0 ]; then
+        die "CUPS does not see the device on USB. Switch it on, check the cable, then: lpinfo -v"
+    fi
+    if [ "$created" -eq 0 ]; then
+        info "nothing to do"
+    else
+        info "created $created print queue(s); check with: brother-mfc-setup test --name NAME"
+    fi
+}
+
+cmd_net() {
+    local ip name uri share=0
+    while [ $# -gt 0 ]; do
+        case $1 in
+            --ip) ip=$2; shift 2 ;;
+            --name) name=$2; shift 2 ;;
+            --uri) uri=$2; shift 2 ;;
+            --share) share=1; shift ;;
+            *) die "unknown option '$1' for net" ;;
+        esac
+    done
+    [ -n "${ip:-}" ] || die "net needs --ip A.B.C.D"
+    valid_ip "$ip" || die "'$ip' is not an IPv4 address"
+    name=${name:-$DEFAULT_PREFIX-${ip##*.}}
+    valid_name "$name" || die "'$name' cannot be used as a queue name"
+    uri=${uri:-lpd://$ip/$LPD_QUEUE}
+    need_admin
+    if [ "$DRYRUN" = 1 ]; then
+        info "dry run: the device at $ip is not checked"
+    elif timeout 3 bash -c "exec 3<>/dev/tcp/$ip/9100" 2>/dev/null; then
+        info "the device at $ip answers on TCP port 9100"
+    else
+        info "WARNING: the device at $ip does not answer on TCP port 9100"
+        info "         (switched off, asleep, or not on the network)"
+    fi
+    create_queue "$name" "$uri" "$share"
+    info "network scanner '$name' ($MODEL) at $ip"
+    run /usr/bin/brsaneconfig4 -a "name=$name" "model=$MODEL" "ip=$ip" ||
+        info "WARNING: brsaneconfig4 returned an error (is the name registered already?)"
+    info "check with: scanimage -L"
+}
+
+cmd_remove() {
+    local name
+    while [ $# -gt 0 ]; do
+        case $1 in
+            --name) name=$2; shift 2 ;;
+            *) die "unknown option '$1' for remove" ;;
+        esac
+    done
+    [ -n "${name:-}" ] || die "remove needs --name NAME"
+    valid_name "$name" || die "'$name' cannot be a queue name"
+    need_admin
+    run lpadmin -x "$name" || info "WARNING: there is no print queue '$name'"
+    run /usr/bin/brsaneconfig4 -r "$name" 2>/dev/null || true
+    info "removed '$name'"
+}
+
+cmd_test() {
+    local name tmp
+    while [ $# -gt 0 ]; do
+        case $1 in
+            --name) name=$2; shift 2 ;;
+            *) die "unknown option '$1' for test" ;;
+        esac
+    done
+    need_admin
+    name=${name:-}
+    if [ -z "$name" ]; then
+        name=$(LC_ALL=C lpstat -d 2>/dev/null | awk '{print $4}')
+        [ -n "$name" ] || die "there is no default printer, use: test --name NAME"
+    fi
+    if [ "$DRYRUN" = 1 ]; then
+        info "dry run: the test page is not sent to '$name'"
+        return 0
+    fi
+    tmp=$(mktemp "${TMPDIR:-/tmp}/brother_testpage.XXXXXX.ps") || die "cannot create a temporary file"
+    trap 'rm -f "$tmp"' EXIT
+    test_page "$tmp" "$name"
+    info "sending the test page to '$name'"
+    lp -d "$name" -o media=A4 "$tmp" || die "cannot send the test page to '$name'"
+}
+
+usage() {
+    sed -n '/^# brother-mfc-setup - /,/^# The environment variable/p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+case ${1:-} in
+    list) shift; cmd_list "$@" ;;
+    usb) shift; cmd_usb "$@" ;;
+    net) shift; cmd_net "$@" ;;
+    remove) shift; cmd_remove "$@" ;;
+    test) shift; cmd_test "$@" ;;
+    testpage) shift; cmd_test "$@" ;;
+    help | -h | --help) usage ;;
+    version) echo "brother-mfc-setup ($PACKAGE $(pkg_version))" ;;
+    page) test_page - testpage ;;   # print the test page to stdout
+    "") usage >&2; die "no command given" ;;
+    *) usage >&2; die "unknown command '$1'" ;;
+esac

@@ -1,0 +1,138 @@
+#!/bin/sh
+#
+# CUPS filter for Brother MFC-1912WR / MFC-1910W series
+#
+# Derived from brother_lpdwrapper_MFC1910W by Brother Industries, Ltd
+# (Copyright Brother Industries,Ltd 2006-2014, Ver1.05).
+#
+# This program is free software; you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the Free
+# Software Foundation; either version 2 of the License, or (at your option)
+# any later version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+# more details.
+#
+# You should have received a copy of the GNU General Public License along with
+# this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+# Place, Suite 330, Boston, MA  02111-1307  USA
+#
+# Changes made for the brother-mfc1912wr package (2026-12):
+#   - temporary files are created with mktemp(1) in the CUPS temporary
+#     directory instead of predictable names in /tmp;
+#   - the "latest print info" file in /tmp is not written any more;
+#   - the 32-bit runtime and the driver files are checked before printing;
+#     a missing runtime is reported as a job error instead of a blank job;
+#   - the input file is read from argv[6] when CUPS passes one.
+#
+# Usage (CUPS): brother_lpdwrapper_MFC1910W job-id user title copies options [file]
+# Print data:   PostScript on stdin or in [file]; printer data on stdout.
+
+# Model id used by the vendor files (the MFC-1912WR is the MFC-1910W hardware).
+MODEL=MFC1910W
+BASEDIR=/opt/brother/Printers/$MODEL
+FILTER="$BASEDIR/lpd/filter_$MODEL"
+CONVERTER="$BASEDIR/cupswrapper/brcupsconfig4"
+RCFILE="$BASEDIR/inf/br${MODEL}rc"
+
+log() {
+    echo "brother_lpdwrapper_$MODEL: $*" >&2
+}
+
+# debug level 1..4 is enabled with the job option force-debug=N
+DEBUG=0
+case "$5" in
+    *force-debug=1*) DEBUG=1 ;;
+    *force-debug=2*) DEBUG=2 ;;
+    *force-debug=3*) DEBUG=3 ;;
+    *force-debug=4*) DEBUG=4 ;;
+esac
+
+# --- input: file name given as 6th argument, or stdin ----------------------
+input="-"
+if [ "$#" -ge 6 ] && [ -n "$6" ] && [ "$6" != "-" ]; then
+    if [ ! -r "$6" ]; then
+        log "cannot read input file '$6'"
+        exit 1
+    fi
+    input="$6"
+fi
+# CUPS exports PPD (the queue's ppd file) and PRINTER (the queue name).
+if [ -z "$PPD" ]; then
+    PPD="/etc/cups/ppd/$PRINTER.ppd"
+fi
+if [ ! -r "$PPD" ]; then
+    log "cannot read PPD file '$PPD'"
+    exit 1
+fi
+
+# --- the driver itself -------------------------------------------------------
+for f in "$FILTER" "$BASEDIR/lpd/rawtobr3" "$BASEDIR/lpd/psconvert2" \
+         "$CONVERTER" "$RCFILE" "$BASEDIR/inf/paperinf"; do
+    if [ ! -r "$f" ]; then
+        log "driver file '$f' is missing, reinstall the brother-mfc1912wr package"
+        exit 1
+    fi
+done
+for f in "$FILTER" "$BASEDIR/lpd/rawtobr3" "$CONVERTER"; do
+    if [ ! -x "$f" ]; then
+        log "driver file '$f' is not executable, reinstall the brother-mfc1912wr package"
+        exit 1
+    fi
+done
+
+# rawtobr3 and brcupsconfig4 are 32-bit Linux programs.  Without the 32-bit
+# loader the shell reports "No such file or directory" for an existing file.
+if [ ! -e /lib/ld-linux.so.2 ] && [ ! -e /lib32/ld-linux.so.2 ] && \
+   [ ! -e /usr/lib/ld-linux.so.2 ] && [ ! -e /usr/lib32/ld-linux.so.2 ]; then
+    log "32-bit loader /lib/ld-linux.so.2 is not found."
+    log "The Brother raster converter is a 32-bit program: install the libc6-i386 package."
+    exit 1
+fi
+
+# --- working directory (private, mode 0700) ---------------------------------
+tmpbase="${TMPDIR:-/tmp}"
+if [ ! -d "$tmpbase" ] || [ ! -w "$tmpbase" ]; then
+    tmpbase=/tmp
+fi
+workdir=$(mktemp -d "$tmpbase/brother_$MODEL.XXXXXX") || workdir=
+if [ -z "$workdir" ]; then
+    log "cannot create a temporary directory in $tmpbase"
+    exit 1
+fi
+trap 'rm -rf "$workdir"' EXIT
+trap 'exit 1' HUP INT TERM
+
+# brcupsconfig4 writes the job settings into a private copy of the rc file.
+rctmp="$workdir/br${MODEL}rc"
+if ! cp "$RCFILE" "$rctmp"; then
+    log "cannot copy $RCFILE"
+    exit 1
+fi
+BRPRINTERRCFILE=$rctmp
+export BRPRINTERRCFILE
+
+if [ "$DEBUG" -eq 0 ]; then
+    "$CONVERTER" "$MODEL" "$PPD" 0 "$5" >/dev/null 2>&1
+else
+    "$CONVERTER" "$MODEL" "$PPD" 7 "$5" >"$workdir/brcupsconfig4.log" 2>&1
+    LPD_DEBUG=$DEBUG
+    export LPD_DEBUG
+fi
+
+# --- PostScript -> Ghostscript (1-bit raster) -> rawtobr3 -> stdout ---------
+if [ "$input" = "-" ]; then
+    "$FILTER"
+else
+    cat -- "$input" | "$FILTER"
+fi
+status=$?
+
+if [ "$DEBUG" -ne 0 ]; then
+    log "debug level $DEBUG, exit status $status, brcupsconfig4 output follows"
+    cat "$workdir/brcupsconfig4.log" >&2
+fi
+
+exit $status

@@ -1,0 +1,11 @@
+brother-mfc1912wr (1.0.0-1) unstable; urgency=medium
+
+  * Initial package. Repackages the official Brother Linux drivers for the
+    MFC-1912WR / MFC-1910W (LPR/CUPSwrapper 3.0.1-1 and brscan4 0.4.11-1)
+    for 64-bit Astra Linux SE 1.8.
+  * The Brother files are not modified, except the PPD (names, one cupsFilter
+    line) and the CUPS filter script (temporary files, checks, input file).
+  * Adds the tools brother-mfc-diag and brother-mfc-setup, a udev rule and
+    the SANE backend registration through /etc/sane.d/dll.d.
+
+ -- Rmn-777 <romanml@yandex.ru>  Sat, 12 Dec 2026 00:00:00 +0000

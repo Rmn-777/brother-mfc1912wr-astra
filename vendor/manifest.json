@@ -1,0 +1,32 @@
+{
+  "comment": "Official Brother Linux packages this driver is built from. sha256 and size are checked before every build.",
+  "source_root": "https://download.brother.com/pub/com/linux/linux/packages",
+  "product_page": "https://support.brother.com/g/b/downloadlist.aspx?c=eu_ot&lang=en&prod=mfc1912wr_eu&os=128",
+  "model_descriptor": {
+    "url": "https://download.brother.com/pub/com/linux/linux/infs/MFC1912WR",
+    "content": "[MFC-1910W]\nLNK=MFC1910W\n"
+  },
+  "packages": [
+    {
+      "file": "mfc1910wlpr-3.0.1-1.i386.deb",
+      "package": "mfc1910wlpr",
+      "version": "3.0.1-1",
+      "sha256": "8d4bf426c2398226b83e925379210745f50597c967ddcf55cca7800b7e5d148a",
+      "size": 34584
+    },
+    {
+      "file": "mfc1910wcupswrapper-3.0.1-1.i386.deb",
+      "package": "mfc1910wcupswrapper",
+      "version": "3.0.1-1",
+      "sha256": "7334e5f7fc9906d9e54b6c2a85085d1c18b8c0d0c46e1227ef9b6175138c07b5",
+      "size": 13756
+    },
+    {
+      "file": "brscan4-0.4.11-1.amd64.deb",
+      "package": "brscan4",
+      "version": "0.4.11-1",
+      "sha256": "027b73648722ac8c8eb1a9c419d284a6562cc763feac9740a2b75a683b092972",
+      "size": 111246
+    }
+  ]
+}

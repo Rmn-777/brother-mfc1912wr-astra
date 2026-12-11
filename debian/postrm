@@ -1,0 +1,38 @@
+#!/bin/sh
+# postrm of brother-mfc1912wr
+set -e
+
+SANE_DLL_CONF=/etc/sane.d/dll.conf
+STATE_DIR=/var/lib/brother-mfc1912wr
+MARKER="$STATE_DIR/dll.conf.line-added"
+
+case "$1" in
+    remove)
+        # Print queues created with this driver are left in CUPS on purpose.
+        if command -v lpstat >/dev/null 2>&1 && lpstat -r >/dev/null 2>&1; then
+            for ppd in /etc/cups/ppd/*.ppd; do
+                if [ -e "$ppd" ] && grep -q 'brother_lpdwrapper_MFC1910W' "$ppd" 2>/dev/null; then
+                    queue=${ppd##*/}
+                    queue=${queue%.ppd}
+                    echo "brother-mfc1912wr: print queue '$queue' uses this driver and will not print." >&2
+                    echo "brother-mfc1912wr: remove it with: lpadmin -x '$queue'" >&2
+                fi
+            done
+        fi
+        ;;
+    purge)
+        if [ -e "$MARKER" ] && [ -f "$SANE_DLL_CONF" ]; then
+            # remove exactly the two lines added by postinst
+            sed -i '/^brother4$/d; /^# added by brother-mfc1912wr$/d' "$SANE_DLL_CONF" || true
+        fi
+        rm -f "$MARKER"
+        rmdir "$STATE_DIR" 2>/dev/null || true
+        ;;
+esac
+
+# let udev forget the rule (it is already removed from disk at this point)
+if [ -d /run/udev/control ] && command -v udevadm >/dev/null 2>&1; then
+    udevadm control --reload >/dev/null 2>&1 || true
+fi
+
+exit 0

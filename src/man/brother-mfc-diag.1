@@ -1,0 +1,33 @@
+.TH BROTHER-MFC-DIAG 1 "2026-12-12" "brother-mfc1912wr" "User Commands"
+.SH NAME
+brother-mfc-diag \- check the driver installation and the Brother MFC-1912WR / MFC-1910W
+.SH SYNOPSIS
+.B brother-mfc-diag
+.RB [ --usb ]
+.SH DESCRIPTION
+Checks the system, the 32-bit runtime of the print filter, the files of the
+driver, Ghostscript, CUPS, SANE, the USB devices of Brother and the registered
+network scanners.
+Lines marked
+.B [FAIL]
+are counted as failures and make the exit code 1,
+.B [WARN]
+lines need attention.
+.PP
+The access check of the USB device node applies to the user running the
+script: run it as the user who is going to scan, not only as root.
+.SH OPTIONS
+.TP
+.B --usb
+Show the USB devices of Brother only.
+.SH EXIT STATUS
+.TP
+.B 0
+No check failed.
+.TP
+.B 1
+At least one check failed.
+.SH SEE ALSO
+.BR brother-mfc-setup (1),
+.BR scanimage (1),
+.BR lpstat (1)

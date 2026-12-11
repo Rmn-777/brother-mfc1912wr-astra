@@ -1,0 +1,104 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Brother Linux printer driver (LPR/CUPSwrapper) and scanner driver (brscan4)
+Upstream-Contact: Brother Industries, Ltd. <https://support.brother.com>
+Source: https://support.brother.com/g/b/downloadlist.aspx?c=eu_ot&lang=en&prod=mfc1912wr_eu&os=128
+ The Brother files are taken unchanged from the official packages
+ mfc1910wlpr-3.0.1-1.i386.deb, mfc1910wcupswrapper-3.0.1-1.i386.deb and
+ brscan4-0.4.11-1.amd64.deb. The list of the files is in THIRD-PARTY.md.
+
+Files: opt/brother/Printers/MFC1910W/cupswrapper/brcupsconfig4
+ opt/brother/Printers/MFC1910W/lpd/rawtobr3
+ opt/brother/Printers/MFC1910W/lpd/filter_MFC1910W
+ opt/brother/Printers/MFC1910W/lpd/psconvert2
+ opt/brother/Printers/MFC1910W/inf/brMFC1910Wfunc
+ opt/brother/Printers/MFC1910W/inf/brMFC1910Wrc
+ opt/brother/Printers/MFC1910W/inf/paperinf
+ usr/lib/x86_64-linux-gnu/sane/libsane-brother4.so.1.0.7
+ opt/brother/scanner/brscan4/brsaneconfig4
+ opt/brother/scanner/brscan4/brscan_cnetconfig
+ etc/opt/brother/scanner/brscan4/Brsane4.ini
+ etc/opt/brother/scanner/brscan4/brsanenetdevice4.cfg
+ etc/opt/brother/scanner/brscan4/models4/*.ini
+Copyright: 2006-2014 Brother Industries,Ltd
+  2008- Brother Industries, Ltd. All Rights Reserved
+License: Brother-License-Agreement
+Comment: Unmodified files made by Brother Industries, Ltd. They stay under
+ the Brother License Agreement.
+ .
+ The scanner driver of Brother says about itself: "This software is based
+ in part on the work of the Independent JPEG Group."
+
+Files: usr/share/ppd/brother/brother-MFC-1912WR-cups-en.ppd
+Copyright: 2006-2014 Brother Industries,Ltd
+ 2026 modifications: Rmn-777 <romanml@yandex.ru>
+License: Brother-License-Agreement
+Comment: The vendor PPD with changed names and without the cupsFilter line for
+ PDF; see the comment at the top of the file.
+
+Files: usr/lib/cups/filter/brother_lpdwrapper_MFC1910W
+Copyright: 2006-2014 Brother Industries,Ltd
+ 2026 modifications: Rmn-777 <romanml@yandex.ru>
+License: GPL-2.0-or-later
+Comment: Derived from Brother's brother_lpdwrapper_MFC1910W, which is a GPL
+ module of the printer driver. The changes are listed in the file.
+
+Files: usr/share/doc/brother-mfc1912wr/LICENSES/Brother-License-Agreement.txt
+Copyright: Brother Industries, Ltd.
+License: Brother-License-Agreement
+Comment: Unmodified copy of the file LICENSE_ENG.txt from Brother's package
+ brscan-skey-0.3.6-0.amd64.deb.
+
+Files: usr/share/doc/brother-mfc1912wr/LICENSES/GPL-2.0.txt
+Copyright: 1989, 1991 Free Software Foundation, Inc.
+License: GPL-2.0-or-later
+Comment: The unmodified text of the GNU General Public License, version 2.
+
+Files: usr/bin/brother-mfc-setup
+ usr/bin/brother-mfc-diag
+ etc/sane.d/dll.d/brother4
+ lib/udev/rules.d/59-brother-mfc1912wr.rules
+ usr/share/man/man1/brother-mfc-setup.1.gz
+ usr/share/man/man1/brother-mfc-diag.1.gz
+ usr/share/man/man8/brother_lpdwrapper_MFC1910W.8.gz
+ usr/share/doc/brother-mfc1912wr/README.md
+ usr/share/doc/brother-mfc1912wr/THIRD-PARTY.md
+ usr/share/doc/brother-mfc1912wr/copyright
+ usr/share/doc/brother-mfc1912wr/changelog.Debian.gz
+ debian/*
+Copyright: 2026 Rmn-777 <romanml@yandex.ru>
+License: none
+ No license has been chosen for these files yet; all rights are reserved.
+
+License: Brother-License-Agreement
+ This file is redistributed under the Brother License Agreement.  The
+ complete text is in usr/share/doc/brother-mfc1912wr/LICENSES/
+ Brother-License-Agreement.txt.  In short: Brother retains the copyrights
+ and grants a non-exclusive license to reproduce and distribute the software
+ (via Internet or in any other manner) and to modify it and distribute the
+ modifications for any purpose.  The software is licensed "AS IS", without
+ any warranty.  Brother has no obligation to disclose or distribute the
+ source code.
+ .
+ Every recipient of this package is hereby granted the same non-exclusive
+ license to these files, including the modifications made in this package:
+ to reproduce and distribute them (via Internet or in any other manner)
+ and to modify them and to reproduce and distribute the modifications.
+
+License: GPL-2.0-or-later
+ This program is free software; you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the Free
+ Software Foundation; either version 2 of the License, or (at your option)
+ any later version.
+ .
+ This program is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+ more details.
+ .
+ You should have received a copy of the GNU General Public License along with
+ this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+ Place, Suite 330, Boston, MA  02111-1307  USA.
+ .
+ The complete text of the GNU General Public License version 2 is in
+ usr/share/doc/brother-mfc1912wr/LICENSES/GPL-2.0.txt and in
+ /usr/share/common-licenses/GPL-2.

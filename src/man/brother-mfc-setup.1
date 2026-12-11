@@ -1,0 +1,55 @@
+.TH BROTHER-MFC-SETUP 1 "2026-12-12" "brother-mfc1912wr" "User Commands"
+.SH NAME
+brother-mfc-setup \- print queues, network scanners and a test page for Brother MFC-1912WR / MFC-1910W
+.SH SYNOPSIS
+.B brother-mfc-setup
+.I command
+.RI [ options ]
+.SH DESCRIPTION
+Creates and removes CUPS print queues for the Brother MFC-1912WR (known to the
+driver as MFC-1910W), registers network scanners for the SANE backend
+.BR brother4 ,
+and prints a test page.
+Needs root (sudo) or membership in the group
+.BR lpadmin .
+.SH COMMANDS
+.TP
+.B list
+Shows the print queues, the devices on USB and the scanners seen by SANE.
+.TP
+.BI usb " [--prefix " NAME "] [--share]"
+Creates a queue for every device on USB that has no queue yet.
+The queue name is
+.IB prefix \-XXXX
+where XXXX is the end of the serial number (default prefix: MFC1912WR).
+.TP
+.BI net " --ip " A.B.C.D " [--name " NAME "] [--uri " URI "] [--share]"
+Creates a queue for the device at the IPv4 address
+.IR A.B.C.D
+(default device URI
+.IR lpd://A.B.C.D/BINARY_P1 )
+and registers it as a network scanner.
+.TP
+.BI remove " --name " NAME
+Removes the print queue and the network scanner registration.
+.TP
+.BI test " [--name " NAME "]"
+Prints a test page on the queue (default: the default printer).
+.TP
+.B page
+Writes the test page (PostScript) to the standard output.
+.TP
+.B help, version
+.SH ENVIRONMENT
+.TP
+.B BROTHER_MFC_DRYRUN=1
+Prints the commands instead of running them.
+.SH FILES
+.TP
+.I /usr/share/ppd/brother/brother-MFC-1912WR-cups-en.ppd
+The PPD file of the driver.
+.SH SEE ALSO
+.BR brother-mfc-diag (1),
+.BR lpadmin (8),
+.BR scanimage (1),
+.BR brsaneconfig4 (1)

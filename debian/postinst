@@ -1,0 +1,36 @@
+#!/bin/sh
+# postinst of brother-mfc1912wr
+set -e
+
+SANE_DLL_CONF=/etc/sane.d/dll.conf
+STATE_DIR=/var/lib/brother-mfc1912wr
+MARKER="$STATE_DIR/dll.conf.line-added"
+
+case "$1" in
+    configure)
+        # 1. SANE.  The backend is enabled by the snippet /etc/sane.d/dll.d/brother4
+        #    shipped with this package.  Only a system without the dll.d directory
+        #    gets a line in dll.conf; it is remembered and removed again on purge.
+        if [ ! -d /etc/sane.d/dll.d ]; then
+            if [ -f "$SANE_DLL_CONF" ] && \
+               ! grep -Eq '^[[:space:]]*brother4([[:space:]]|$)' "$SANE_DLL_CONF"; then
+                printf '\n# added by brother-mfc1912wr\nbrother4\n' >> "$SANE_DLL_CONF"
+                mkdir -p "$STATE_DIR"
+                : > "$MARKER"
+            fi
+        else
+            rm -f "$MARKER"
+        fi
+
+        # 2. udev.  Read the new rule and apply it to devices already connected.
+        if [ -d /run/udev/control ] && command -v udevadm >/dev/null 2>&1; then
+            udevadm control --reload >/dev/null 2>&1 || true
+            udevadm trigger --action=add --subsystem-match=usb \
+                            --attr-match=idVendor=04f9 >/dev/null 2>&1 || true
+        fi
+        ;;
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+esac
+
+exit 0
