@@ -26,8 +26,8 @@ sys.path.insert(0, HERE)
 import debtool  # noqa: E402
 
 PACKAGE = "brother-mfc1912wr"
-VERSION = "1.0.0"
-DEB_VERSION = "1.0.0-1"
+VERSION = "1.0.1"
+DEB_VERSION = "1.0.1-1"
 ARCH = "amd64"
 MAINTAINER = "Rmn-777 <romanml@yandex.ru>"
 HOMEPAGE = "https://github.com/Rmn-777/brother-mfc1912wr-astra"

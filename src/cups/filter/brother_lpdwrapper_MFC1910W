@@ -25,7 +25,10 @@
 #   - the "latest print info" file in /tmp is not written any more;
 #   - the 32-bit runtime and the driver files are checked before printing;
 #     a missing runtime is reported as a job error instead of a blank job;
-#   - the input file is read from argv[6] when CUPS passes one.
+#   - the input file is read from argv[6] when CUPS passes one;
+#   - the printer data is collected first: a job fails only when the conversion
+#     ends with an error and gives no data, and a line with the stage and the
+#     status goes to the error log (since 1.0.1-1).
 #
 # Usage (CUPS): brother_lpdwrapper_MFC1910W job-id user title copies options [file]
 # Print data:   PostScript on stdin or in [file]; printer data on stdout.
@@ -122,17 +125,37 @@ else
     export LPD_DEBUG
 fi
 
-# --- PostScript -> Ghostscript (1-bit raster) -> rawtobr3 -> stdout ---------
+# --- PostScript -> Ghostscript (1-bit raster) -> rawtobr3 -> printer data ----
+# The vendor script ends with the exit status of its last program, rawtobr3,
+# and that status is not documented. The output is collected first: a job
+# fails only when the conversion ended with an error and gave no data.
+out="$workdir/printerdata.bin"
 if [ "$input" = "-" ]; then
-    "$FILTER"
+    "$FILTER" > "$out"
 else
-    cat -- "$input" | "$FILTER"
+    cat -- "$input" | "$FILTER" > "$out"
 fi
 status=$?
+size=$(wc -c < "$out" 2>/dev/null)
+size=${size:-0}
+
+if [ "$size" -eq 0 ]; then
+    log "conversion gave no printer data (exit status $status): nothing came out of rawtobr3. Messages of gs are in the error log"
+    case $status in
+        126 | 127)
+            log "a driver program did not start. 'Exec format error': the kernel does not run 32-bit programs. 'No such file or directory' on an existing file: the 32-bit loader is missing (package libc6-i386)"
+            ;;
+    esac
+    exit 1
+fi
+if [ "$status" -ne 0 ]; then
+    log "WARNING: conversion ended with status $status after $size bytes of printer data; the data is passed to the printer"
+fi
 
 if [ "$DEBUG" -ne 0 ]; then
-    log "debug level $DEBUG, exit status $status, brcupsconfig4 output follows"
+    log "debug level $DEBUG, exit status $status, $size bytes of printer data, brcupsconfig4 output follows"
     cat "$workdir/brcupsconfig4.log" >&2
 fi
 
-exit $status
+cat -- "$out"
+exit $?

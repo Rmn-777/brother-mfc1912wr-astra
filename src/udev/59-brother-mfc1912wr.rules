@@ -2,16 +2,20 @@
 #
 # The MFP is one composite USB device 04f9:035d:
 #   interface 01 - scanner (vendor specific class ff/ff/ff), used by the SANE backend "brother4"
-#   interface 02 - printer (usblp), used by CUPS
+#   interface 02 - printer, used by the CUPS backend "usb", which runs as the user "lp"
 #
-# The first matching rule marks the device for SANE (libsane_matched), so the rules
-# shipped with libsane1 apply to it too (no USB autosuspend, ACL for group "scanner").
-# The second rule sets the permissions of the device node itself, so access does not
-# depend on those rules.  Users must be in the group "scanner" or work in the active
-# local session (uaccess) and re-login once after being added.
+# The first rule marks the device for SANE (libsane_matched), the same as Brother's own rule
+# does. The system does the rest: 99-libsane1.rules gives the group "scanner" its rights (ACL),
+# 60-libsane1.rules switches USB autosuspend off. The second rule opens the device to the
+# user of the active local session (uaccess).
+#
+# Owner, group and mode of the device node are NOT set here. The system gives the node to the
+# group "lp" because the device has a printer interface (50-udev-default.rules), and the CUPS
+# backend needs exactly that. Version 1.0.0-1 of this package set GROUP="scanner" and MODE="0660"
+# here, and printing by USB failed with it.
 
 ACTION=="remove", GOTO="brother_mfc1912wr_end"
 SUBSYSTEM!="usb", GOTO="brother_mfc1912wr_end"
 ATTRS{idVendor}=="04f9", ATTRS{idProduct}=="035d", ENV{libsane_matched}="yes"
-ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="04f9", ATTRS{idProduct}=="035d", MODE="0660", GROUP="scanner", TAG+="uaccess"
+ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="04f9", ATTRS{idProduct}=="035d", TAG+="uaccess"
 LABEL="brother_mfc1912wr_end"

@@ -187,7 +187,7 @@ def main():
     args = ap.parse_args()
 
     dist = os.path.join(ROOT, "dist")
-    deb_path = args.deb or os.path.join(dist, "brother-mfc1912wr_1.0.0-1_amd64.deb")
+    deb_path = args.deb or os.path.join(dist, "brother-mfc1912wr_1.0.1-1_amd64.deb")
     raw = open(deb_path, "rb").read()
     print("verifying %s (%d bytes)" % (os.path.basename(deb_path), len(raw)))
 
@@ -394,10 +394,14 @@ def main():
     rule = files.get(UDEV, b"").decode("utf-8")
     active = [l for l in rule.split("\n") if l.strip() and not l.startswith("#")]
     check(len(active) == 5 and active[-1] == "LABEL=\"brother_mfc1912wr_end\"" and all('GOTO="brother_mfc1912wr_end"' in l for l in active[:2]),
-          "udev rule: 3 guard lines, 2 rules, one label (%d active lines)" % len(active))
+          "udev rule: 2 guard lines, 2 rules, one label (%d active lines)" % len(active))
     check('ATTRS{idVendor}=="04f9", ATTRS{idProduct}=="035d", ENV{libsane_matched}="yes"' in rule, "udev rule matches the device 04f9:035d and sets libsane_matched")
-    check('ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="04f9", ATTRS{idProduct}=="035d", MODE="0660", GROUP="scanner", TAG+="uaccess"' in rule,
-          "udev rule: device node root:scanner 0660, access for the active local session")
+    check('ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="04f9", ATTRS{idProduct}=="035d", TAG+="uaccess"' in rule,
+          "udev rule: access for the active local session")
+    # the CUPS backend "usb" runs as the user lp and needs the group lp that the system gives to
+    # printer devices; a GROUP or MODE here takes it away (the defect of version 1.0.0-1)
+    check(not [l for l in active if re.search(r"\b(OWNER|GROUP|MODE)=", l)],
+          "udev rule does not set owner, group or mode of the device node")
     models = b"".join(files[p] for p in sorted(files) if p.startswith(E + "/models4/"))
     check(len([p for p in files if p.startswith(E + "/models4/")]) == 27, "27 model tables of brscan4 are in the package")
     check(b'0x035d,213,1,"MFC-1910W",133,4\n' in models, 'the model table of brscan4 has the line 0x035d,213,1,"MFC-1910W"')

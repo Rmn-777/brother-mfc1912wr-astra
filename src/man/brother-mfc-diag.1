@@ -16,6 +16,9 @@ lines need attention.
 .PP
 The access check of the USB device node applies to the user running the
 script: run it as the user who is going to scan, not only as root.
+The same section checks that the node gives rights to the group lp: the
+CUPS backend "usb" runs as the user lp, and without that right printing
+by USB fails.
 .SH OPTIONS
 .TP
 .B --usb

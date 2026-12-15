@@ -1,10 +1,10 @@
 {
  "package": "brother-mfc1912wr",
- "version": "1.0.0-1",
+ "version": "1.0.1-1",
  "architecture": "amd64",
- "deb": "brother-mfc1912wr_1.0.0-1_amd64.deb",
- "sha256": "93bc3389265286ae89c60f9c029de4081bf97bf2471824e5a33e919db3c592a0",
- "size": 122540,
+ "deb": "brother-mfc1912wr_1.0.1-1_amd64.deb",
+ "sha256": "007a893bfafcf3e48e5ee9f833db3f6a22c4019eebdc8275018d6428ed03e88e",
+ "size": 123586,
  "source_date_epoch": 1797033600,
  "vendor": [
   {
@@ -401,8 +401,8 @@
    "kind": "file",
    "mode": "0644",
    "target": null,
-   "sha256": "726870d66369c632f47e0a5c175907f5232999fb9bbf244a7958d7287491f6c2",
-   "size": 1017,
+   "sha256": "252ee3da18046bc588e5f02820710ce200934fe18a45322355533d5a6b181be3",
+   "size": 1279,
    "origin": "src",
    "vendor_modified": false
   },
@@ -611,8 +611,8 @@
    "kind": "file",
    "mode": "0755",
    "target": null,
-   "sha256": "4d5cb5bdc111ec705e888849f66e3c812270f47a1c270564e05d4beb83ad51de",
-   "size": 9619,
+   "sha256": "8cb1cc64fa8768dbd5013e03ad6ea58a6c0fd5b8d78e6875539258938185db42",
+   "size": 10153,
    "origin": "src",
    "vendor_modified": false
   },
@@ -641,8 +641,8 @@
    "kind": "file",
    "mode": "0755",
    "target": null,
-   "sha256": "0a1694995254aed474be1b6324086276a29085c0be4289f1c7de58bb0a8482ce",
-   "size": 4718,
+   "sha256": "17d9cde6dd93e1f1f7fc9a88886ca59a3833cf340425da4de6607ed20139c02c",
+   "size": 5893,
    "origin": "src",
    "vendor_modified": true
   },
@@ -721,8 +721,8 @@
    "kind": "file",
    "mode": "0644",
    "target": null,
-   "sha256": "a733b378232676c003a85034235f4dbb43810f028d179c79c01dd2b89b4ff119",
-   "size": 10940,
+   "sha256": "43317772f57a48db81d9abe2085552ecfa8b58a1939dd1cef64e3a200b05cbdf",
+   "size": 12432,
    "origin": "README.md",
    "vendor_modified": false
   },
@@ -741,8 +741,8 @@
    "kind": "file",
    "mode": "0644",
    "target": null,
-   "sha256": "361844fa0caa28b1261c13187c5d270fd31d2f92ca1016bd48f1af2061b06fde",
-   "size": 412,
+   "sha256": "98e5200ba90c84f5863e1ebb1c6e70472051a3e661cb80aeb3e5994f8dc28d5e",
+   "size": 696,
    "origin": "debian/changelog",
    "vendor_modified": false
   },
@@ -761,8 +761,8 @@
    "kind": "file",
    "mode": "0644",
    "target": null,
-   "sha256": "8236e39ab66dd348677081e7692da666ca81a9e8d528ff1b03f26c8e5f7f51a4",
-   "size": 520,
+   "sha256": "a0a3de7e08706921f693e32b6dd8f6045fbd458ccba357d570bf1a2f535317bf",
+   "size": 598,
    "origin": "src/man/brother-mfc-diag.1",
    "vendor_modified": false
   },

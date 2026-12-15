@@ -2,7 +2,7 @@
 # offline-deps.sh - collect the package and the packages it needs for a
 # machine without a repository.
 #
-#   tools/offline-deps.sh dist/brother-mfc1912wr_1.0.0-1_amd64.deb ~/mfc-deps
+#   tools/offline-deps.sh dist/brother-mfc1912wr_1.0.1-1_amd64.deb ~/mfc-deps
 #
 # Run it on Astra Linux 1.8 of the same update with the repository connected.
 # Nothing is installed, root is not needed. Packages that are already

@@ -69,6 +69,14 @@ def m_udev_wrong_id(entries, control, conffiles):
     return "udev rule matches the device 04f9:035d"
 
 
+def m_udev_group(entries, control, conffiles):
+    # the defect of version 1.0.0-1: the rule takes the group lp away from the device node
+    path = "/lib/udev/rules.d/59-brother-mfc1912wr.rules"
+    entries[path]["data"] = entries[path]["data"].replace(
+        b'ATTRS{idProduct}=="035d", TAG+="uaccess"', b'ATTRS{idProduct}=="035d", MODE="0660", GROUP="scanner", TAG+="uaccess"', 1)
+    return "udev rule does not set owner, group or mode"
+
+
 def m_long_description(entries, control, conffiles):
     control[0] = control[0].replace(
         b"Description: CUPS and SANE driver for Brother MFC-1912WR / MFC-1910W\n",
@@ -147,6 +155,7 @@ MUTATIONS = [
     ("the SANE backend is not enabled", m_backend_disabled),
     ("the CUPS filter is missing", m_filter_missing),
     ("the udev rule names another device", m_udev_wrong_id),
+    ("the udev rule changes the group of the device node", m_udev_group),
     ("the first line of the description is too long", m_long_description),
     ("a dependency that does not exist", m_bad_dependency),
     ("the PPD names another filter", m_ppd_filter_name),

@@ -248,6 +248,12 @@ check_usb() {
             getfacl -p "$node" 2>/dev/null | grep -v '^#' | tr -s ' \n' ' ' | sed 's/^/    acl: /'
             echo
         fi
+        # the CUPS backend "usb" runs as the user lp: it needs the group lp or an ACL for it
+        if [ "$(stat -c %G "$node")" = lp ] || { have getfacl && getfacl -p "$node" 2>/dev/null | grep -q '^group:lp:'; }; then
+            ok "device node $node gives rights to the group lp: the CUPS USB backend can print through it"
+        else
+            bad "device node $node gives no rights to the group lp: printing by USB fails. Version 1.0.0-1 of the package does this; install 1.0.1 or newer and reconnect the device"
+        fi
         if [ -r "$node" ] && [ -w "$node" ]; then
             ok "user $(id -un) can open the scanner device $node"
         else

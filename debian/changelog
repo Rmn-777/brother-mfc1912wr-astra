@@ -1,3 +1,16 @@
+brother-mfc1912wr (1.0.1-1) unstable; urgency=high
+
+  * udev rule: does not set the group and the mode of the USB device node any
+    more. The CUPS backend "usb" runs as the user lp and needs the group lp
+    that the system gives to printer devices. With 1.0.0-1 printing by USB
+    failed. Found after the first try on a real Astra Linux machine.
+  * brother-mfc-diag checks that the device node gives rights to the group lp.
+  * CUPS filter: a failed conversion writes a line with the stage and the
+    status to the error log.
+  * README: the installation without a repository is explained in simple words.
+
+ -- Rmn-777 <romanml@yandex.ru>  Tue, 15 Dec 2026 00:00:00 +0000
+
 brother-mfc1912wr (1.0.0-1) unstable; urgency=medium
 
   * Initial package. Repackages the official Brother Linux drivers for the
