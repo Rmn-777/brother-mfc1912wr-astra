@@ -61,6 +61,7 @@ SYSTEM_PREFIXES = ("/boot", "/dev", "/sys", "/run", "/proc", "/tmp", "/bin")
 VENDOR_MEMBER = {        # file in our package -> (vendor deb, path inside the vendor package)
     P + "/cupswrapper/brcupsconfig4": ("mfc1910wcupswrapper-3.0.1-1.i386.deb", P + "/cupswrapper/brcupsconfig4"),
     P + "/lpd/rawtobr3": ("mfc1910wlpr-3.0.1-1.i386.deb", P + "/lpd/rawtobr3"),
+    P + "/lpd/brprintconflsr3": ("mfc1910wlpr-3.0.1-1.i386.deb", P + "/lpd/brprintconflsr3"),
     P + "/lpd/filter_" + MODEL: ("mfc1910wlpr-3.0.1-1.i386.deb", P + "/lpd/filter_" + MODEL),
     P + "/lpd/psconvert2": ("mfc1910wlpr-3.0.1-1.i386.deb", P + "/lpd/psconvert2"),
     P + "/inf/br" + MODEL + "func": ("mfc1910wlpr-3.0.1-1.i386.deb", P + "/inf/br" + MODEL + "func"),
@@ -187,7 +188,7 @@ def main():
     args = ap.parse_args()
 
     dist = os.path.join(ROOT, "dist")
-    deb_path = args.deb or os.path.join(dist, "brother-mfc1912wr_1.0.1-1_amd64.deb")
+    deb_path = args.deb or os.path.join(dist, "brother-mfc1912wr_1.0.2-1_amd64.deb")
     raw = open(deb_path, "rb").read()
     print("verifying %s (%d bytes)" % (os.path.basename(deb_path), len(raw)))
 
@@ -329,7 +330,7 @@ def main():
     vendor_elf = dict((p, d) for p, d in vdebs[VENDOR_PPD[0]].items() if d[:4] == b"\x7fELF")
     vendor_elf.update((p, d) for p, d in vdebs["mfc1910wlpr-3.0.1-1.i386.deb"].items() if d[:4] == b"\x7fELF")
     for vpath, vdata in sorted(vendor_elf.items()):
-        if vpath in (P + "/inf/braddprinter", P + "/inf/setupPrintcap", P + "/lpd/brprintconflsr3"):
+        if vpath in (P + "/inf/braddprinter", P + "/inf/setupPrintcap"):
             check(vpath not in files, "not included (lpd printing system only): %s" % vpath)
     for label, ours, vendor in (("PPD", PPD, VENDOR_PPD), ("CUPS filter", FILTER, VENDOR_FILTER)):
         vdata = vdebs[vendor[0]][vendor[1]]
@@ -361,6 +362,7 @@ def main():
     expect = {
         P + "/cupswrapper/brcupsconfig4": ("ELF32", "x86"),
         P + "/lpd/rawtobr3": ("ELF32", "x86"),
+        P + "/lpd/brprintconflsr3": ("ELF32", "x86"),
         LIB + "/libsane-brother4.so.1.0.7": ("ELF64", "x86-64"),
         S + "/brsaneconfig4": ("ELF64", "x86-64"),
         S + "/brscan_cnetconfig": ("ELF64", "x86-64"),
@@ -391,6 +393,14 @@ def main():
     # ------------------------------------------------------- SANE, udev, CUPS
     sect("SANE, udev and CUPS wiring")
     check(b"\nbrother4\n" in b"\n" + files.get(DLLD, b""), "%s enables the backend brother4" % DLLD)
+    dll_dir = DLLD.rsplit("/", 1)[0]
+    check(dll_dir in data and data[dll_dir]["type"] == tarfile.DIRTYPE,
+          "the package ships the directory of the SANE snippet (dpkg unpacks a conffile only into an existing directory)")
+    for script in ("postinst", "postrm"):
+        if script in ctl_files:
+            body = ctl_files[script].decode("utf-8")
+            check("[ -d /run/udev/control" not in body and "[ -e /run/udev/control" in body,
+                  "%s tests the udev socket with -e, it is not a directory" % script)
     rule = files.get(UDEV, b"").decode("utf-8")
     active = [l for l in rule.split("\n") if l.strip() and not l.startswith("#")]
     check(len(active) == 5 and active[-1] == "LABEL=\"brother_mfc1912wr_end\"" and all('GOTO="brother_mfc1912wr_end"' in l for l in active[:2]),
@@ -402,6 +412,11 @@ def main():
     # printer devices; a GROUP or MODE here takes it away (the defect of version 1.0.0-1)
     check(not [l for l in active if re.search(r"\b(OWNER|GROUP|MODE)=", l)],
           "udev rule does not set owner, group or mode of the device node")
+    # CUPS 2.4 refuses a file path given to -m ("cups-driverd failed to get PPD file");
+    # -P makes lpadmin send the file itself, which is what the original installer of Brother uses
+    setup = files.get("/usr/bin/brother-mfc-setup", b"").decode("utf-8")
+    check('-P "$PPD"' in setup and '-m "$PPD"' not in setup,
+          "brother-mfc-setup gives the PPD file to lpadmin with -P, not with -m")
     models = b"".join(files[p] for p in sorted(files) if p.startswith(E + "/models4/"))
     check(len([p for p in files if p.startswith(E + "/models4/")]) == 27, "27 model tables of brscan4 are in the package")
     check(b'0x035d,213,1,"MFC-1910W",133,4\n' in models, 'the model table of brscan4 has the line 0x035d,213,1,"MFC-1910W"')

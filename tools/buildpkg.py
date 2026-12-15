@@ -26,8 +26,8 @@ sys.path.insert(0, HERE)
 import debtool  # noqa: E402
 
 PACKAGE = "brother-mfc1912wr"
-VERSION = "1.0.1"
-DEB_VERSION = "1.0.1-1"
+VERSION = "1.0.2"
+DEB_VERSION = "1.0.2-1"
 ARCH = "amd64"
 MAINTAINER = "Rmn-777 <romanml@yandex.ru>"
 HOMEPAGE = "https://github.com/Rmn-777/brother-mfc1912wr-astra"
@@ -56,6 +56,9 @@ OWN_DIRS = [
     "/etc/opt/brother/scanner",
     E,
     E + "/models4",
+    # the snippet /etc/sane.d/dll.d/brother4 is a conffile: dpkg unpacks a conffile only
+    # into an existing directory, so the package brings the directory itself
+    "/etc/sane.d/dll.d",
     "/usr/share/ppd/brother",
     DOC,
     DOC + "/LICENSES",
@@ -273,6 +276,9 @@ def collect(vendor):
     # ---- printing: vendor files, unmodified ---------------------------------
     tree.file(P + "/cupswrapper/brcupsconfig4", v(CUPS, P + "/cupswrapper/brcupsconfig4"), 0o755, "vendor:" + CUPS)
     tree.file(P + "/lpd/rawtobr3", v(LPR, P + "/lpd/rawtobr3"), 0o755, "vendor:" + LPR)
+    # brcupsconfig4 calls brprintconflsr3 for every job to write the settings of the job
+    # (paper size, resolution, ...) into the rc file; without it every job prints with defaults
+    tree.file(P + "/lpd/brprintconflsr3", v(LPR, P + "/lpd/brprintconflsr3"), 0o755, "vendor:" + LPR)
     tree.file(P + "/lpd/filter_" + MODEL, v(LPR, P + "/lpd/filter_" + MODEL), 0o755, "vendor:" + LPR)
     tree.file(P + "/lpd/psconvert2", v(LPR, P + "/lpd/psconvert2"), 0o755, "vendor:" + LPR)
     for name in ("br" + MODEL + "func", "br" + MODEL + "rc", "paperinf"):

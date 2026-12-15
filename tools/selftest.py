@@ -28,6 +28,7 @@ FILTER = "/usr/lib/cups/filter/brother_lpdwrapper_" + buildpkg.MODEL
 PPD = "/usr/share/ppd/brother/brother-MFC-1912WR-cups-en.ppd"
 DLLD = "/etc/sane.d/dll.d/brother4"
 SETUP = "/usr/bin/brother-mfc-setup"
+SCRIPTS = {}        # maintainer scripts changed by a mutation, read from the repository otherwise
 
 
 def m_vendor_byte(entries, control, conffiles):
@@ -136,6 +137,31 @@ def m_script_not_executable(entries, control, conffiles):
     return "script .* is executable"
 
 
+def m_settings_helper_missing(entries, control, conffiles):
+    # the defect of version 1.0.1-1: without this file every job prints with default settings
+    del entries[P + "/lpd/brprintconflsr3"]
+    return "brprintconflsr3"
+
+
+def m_setup_m_flag(entries, control, conffiles):
+    # the defect of version 1.0.1-1: with -m and a path CUPS 2.4 does not create the queue
+    entries[SETUP]["data"] = entries[SETUP]["data"].replace(b'-P "$PPD"', b'-m "$PPD"', 1)
+    return "gives the PPD file to lpadmin with -P"
+
+
+def m_no_dll_dir(entries, control, conffiles):
+    # the defect of versions 1.0.0 to 1.0.2-1 built on 2026-12-15: without the directory
+    # dpkg cannot unpack the conffile on a system where libsane1 did not create it
+    del entries["/etc/sane.d/dll.d"]
+    return "ships the directory of the SANE snippet"
+
+
+def m_udev_test_d(entries, control, conffiles):
+    # the same defect: /run/udev/control is a socket, "-d" is never true
+    SCRIPTS["postinst"] = buildpkg.read_repo("debian/postinst").replace(b"[ -e /run/udev/control", b"[ -d /run/udev/control", 1)
+    return "tests the udev socket with -e"
+
+
 def m_path_with_variable(entries, control, conffiles):
     diag = entries["/usr/bin/brother-mfc-diag"]
     diag["data"] = diag["data"].replace(b"/usr/lib/cups/filter/brother_lpdwrapper_$MODEL", b"/usr/lib/cups/filter/brother_nosuchwrapper_$MODEL", 1)
@@ -156,6 +182,10 @@ MUTATIONS = [
     ("the CUPS filter is missing", m_filter_missing),
     ("the udev rule names another device", m_udev_wrong_id),
     ("the udev rule changes the group of the device node", m_udev_group),
+    ("the settings helper brprintconflsr3 is missing", m_settings_helper_missing),
+    ("the setup script gives the PPD path to -m", m_setup_m_flag),
+    ("the directory of the SANE snippet is not in the package", m_no_dll_dir),
+    ("postinst tests the udev socket as if it were a directory", m_udev_test_d),
     ("the first line of the description is too long", m_long_description),
     ("a dependency that does not exist", m_bad_dependency),
     ("the PPD names another filter", m_ppd_filter_name),
@@ -176,8 +206,8 @@ def build(entries, control, conffiles):
     data_tar = lzma.compress(buildpkg.tar_bytes(entries), format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, preset=6)
     ctl_tar = buildpkg.control_bytes({
         "control": control,
-        "postinst": buildpkg.read_repo("debian/postinst"),
-        "postrm": buildpkg.read_repo("debian/postrm"),
+        "postinst": SCRIPTS.get("postinst") or buildpkg.read_repo("debian/postinst"),
+        "postrm": SCRIPTS.get("postrm") or buildpkg.read_repo("debian/postrm"),
     }, conffiles)
     return debtool.ar_build([("debian-binary", "100644", b"2.0\n"), ("control.tar.gz", "100644", ctl_tar), ("data.tar.xz", "100644", data_tar)])
 
@@ -209,6 +239,7 @@ def main():
             return 1
         undetected = 0
         for title, mutate in MUTATIONS:
+            SCRIPTS.clear()
             e, c, k = copy.deepcopy(entries), [control], list(conffiles)      # the control file is bytes: pass it in a list
             expect = mutate(e, c, k)
             path = os.path.join(tmp, "mutant.deb")

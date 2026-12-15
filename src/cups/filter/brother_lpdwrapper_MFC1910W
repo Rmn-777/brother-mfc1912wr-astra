@@ -26,9 +26,9 @@
 #   - the 32-bit runtime and the driver files are checked before printing;
 #     a missing runtime is reported as a job error instead of a blank job;
 #   - the input file is read from argv[6] when CUPS passes one;
-#   - the printer data is collected first: a job fails only when the conversion
-#     ends with an error and gives no data, and a line with the stage and the
-#     status goes to the error log (since 1.0.1-1).
+#   - the printer data is collected first: a job fails when it consists of the
+#     job header alone (no page came out), and a line with the reason goes to
+#     the error log (since 1.0.1-1).
 #
 # Usage (CUPS): brother_lpdwrapper_MFC1910W job-id user title copies options [file]
 # Print data:   PostScript on stdin or in [file]; printer data on stdout.
@@ -118,12 +118,25 @@ BRPRINTERRCFILE=$rctmp
 export BRPRINTERRCFILE
 
 if [ "$DEBUG" -eq 0 ]; then
-    "$CONVERTER" "$MODEL" "$PPD" 0 "$5" >/dev/null 2>&1
+    "$CONVERTER" "$MODEL" "$PPD" 0 "$5" >/dev/null 2>"$workdir/brcupsconfig4.err"
+    if [ -s "$workdir/brcupsconfig4.err" ]; then
+        # empty while every driver file is in place; brcupsconfig4 calls brprintconflsr3
+        # for each setting of the job and complains when it cannot
+        log "WARNING: brcupsconfig4 reported an error, the settings of the job may not be applied: $(head -n 2 "$workdir/brcupsconfig4.err" | tr '\n' ' ')"
+    fi
 else
     "$CONVERTER" "$MODEL" "$PPD" 7 "$5" >"$workdir/brcupsconfig4.log" 2>&1
     LPD_DEBUG=$DEBUG
     export LPD_DEBUG
 fi
+
+# --- the size of a job without a page ----------------------------------------
+# rawtobr3 writes a short PJL header even when no page data reaches it, for
+# example when Ghostscript fails. A real page is much larger than the header.
+# The size of the header is measured here with the same call the vendor script
+# makes, not guessed.
+empty_size=$("$BASEDIR/lpd/rawtobr3" -pi "$BASEDIR/inf/paperinf" -rc "$rctmp" -flags 0000000000000000 </dev/null 2>/dev/null | wc -c)
+empty_size=${empty_size:-0}
 
 # --- PostScript -> Ghostscript (1-bit raster) -> rawtobr3 -> printer data ----
 # The vendor script ends with the exit status of its last program, rawtobr3,
@@ -139,8 +152,8 @@ status=$?
 size=$(wc -c < "$out" 2>/dev/null)
 size=${size:-0}
 
-if [ "$size" -eq 0 ]; then
-    log "conversion gave no printer data (exit status $status): nothing came out of rawtobr3. Messages of gs are in the error log"
+if [ "$size" -le "$empty_size" ]; then
+    log "conversion gave no page data (exit status $status, $size bytes, a job without a page is $empty_size bytes): nothing came out of rawtobr3. Messages of gs are in the error log"
     case $status in
         126 | 127)
             log "a driver program did not start. 'Exec format error': the kernel does not run 32-bit programs. 'No such file or directory' on an existing file: the 32-bit loader is missing (package libc6-i386)"

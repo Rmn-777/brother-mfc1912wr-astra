@@ -108,11 +108,16 @@ unique_name() {                # base -> base, base-2, base-3, ...
 }
 
 create_queue() {               # name uri share(0|1)
-    local name=$1 uri=$2 share=${3:-0}
+    local name=$1 uri=$2 share=${3:-0} model opts
+    opts=(-o "printer-is-shared=$([ "$share" = 1 ] && echo true || echo false)" -o media=A4)
     info "print queue '$name' -> $uri"
-    run lpadmin -p "$name" -E -v "$uri" -m "$PPD" \
-        -o "printer-is-shared=$([ "$share" = 1 ] && echo true || echo false)" \
-        -o media=A4 || die "cannot create the print queue '$name'"
+    # -P takes the PPD file itself. -m takes a model name from "lpinfo -m";
+    # a file path given to -m is refused by CUPS 2.4 ("cups-driverd failed to get PPD file").
+    run lpadmin -p "$name" -E -v "$uri" -P "$PPD" "${opts[@]}" && return 0
+    model=$(LC_ALL=C lpinfo -m 2>/dev/null |
+        awk -v n="${PPD##*/}" '$1 == n || $1 ~ ("/" n "$") { print $1; exit }')
+    [ -n "$model" ] || die "cannot create the print queue '$name'"
+    run lpadmin -p "$name" -E -v "$uri" -m "$model" "${opts[@]}" || die "cannot create the print queue '$name'"
 }
 
 test_page() {                  # file ('-' = stdout), queue

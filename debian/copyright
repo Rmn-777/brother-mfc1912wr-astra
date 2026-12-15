@@ -10,6 +10,7 @@ Files: opt/brother/Printers/MFC1910W/cupswrapper/brcupsconfig4
  opt/brother/Printers/MFC1910W/lpd/rawtobr3
  opt/brother/Printers/MFC1910W/lpd/filter_MFC1910W
  opt/brother/Printers/MFC1910W/lpd/psconvert2
+ opt/brother/Printers/MFC1910W/lpd/brprintconflsr3
  opt/brother/Printers/MFC1910W/inf/brMFC1910Wfunc
  opt/brother/Printers/MFC1910W/inf/brMFC1910Wrc
  opt/brother/Printers/MFC1910W/inf/paperinf

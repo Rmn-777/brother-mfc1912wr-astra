@@ -1,3 +1,29 @@
+brother-mfc1912wr (1.0.2-1) unstable; urgency=high
+
+  * brother-mfc-setup gives the PPD file to lpadmin with -P. With -m and a
+    file path CUPS 2.4 does not create the queue ("cups-driverd failed to
+    get PPD file"). When -P is not accepted, the model name from lpinfo -m
+    is used.
+  * brprintconflsr3 is included. brcupsconfig4 calls it for every job; without
+    it every job was printed with the default settings.
+  * CUPS filter: a job that consists of the job header alone is reported as
+    failed, because rawtobr3 writes that header even when no page data
+    reaches it. An error of brcupsconfig4 goes to the error log.
+  * The package ships the directory /etc/sane.d/dll.d: dpkg unpacks a conffile
+    only into an existing directory. The fallback that wrote into dll.conf is
+    removed, it could never run.
+  * postinst and postrm test /run/udev/control with -e. It is the socket of
+    udevd, not a directory, so the udev rule was not reloaded during the
+    installation and only came into effect after reconnecting the device.
+  * tools/offline-deps.sh: the packages to fetch are named by apt itself
+    (apt-get install --print-uris), upgrades included; the set is computed for
+    this machine or for the machine whose /var/lib/dpkg/status is given.
+  * tools/docker-test.sh: the acceptance test in a Debian container.
+  * Found in Debian 12 and 13 containers with a real CUPS 2.4, Ghostscript 10
+    and the 32-bit programs of Brother.
+
+ -- Rmn-777 <romanml@yandex.ru>  Tue, 15 Dec 2026 00:00:00 +0000
+
 brother-mfc1912wr (1.0.1-1) unstable; urgency=high
 
   * udev rule: does not set the group and the mode of the USB device node any

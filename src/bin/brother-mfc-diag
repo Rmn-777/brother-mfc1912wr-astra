@@ -117,7 +117,7 @@ check_runtime() {
 
 check_print() {
     local f perm n=0 ppd
-    for f in "$FILTER" "$BASE/lpd/rawtobr3" "$BASE/lpd/filter_$MODEL" \
+    for f in "$FILTER" "$BASE/lpd/rawtobr3" "$BASE/lpd/brprintconflsr3" "$BASE/lpd/filter_$MODEL" \
              "$BASE/lpd/psconvert2" "$BASE/cupswrapper/brcupsconfig4"; do
         if [ ! -e "$f" ]; then
             bad "missing $f"

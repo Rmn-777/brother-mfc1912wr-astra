@@ -2,10 +2,6 @@
 # postrm of brother-mfc1912wr
 set -e
 
-SANE_DLL_CONF=/etc/sane.d/dll.conf
-STATE_DIR=/var/lib/brother-mfc1912wr
-MARKER="$STATE_DIR/dll.conf.line-added"
-
 case "$1" in
     remove)
         # Print queues created with this driver are left in CUPS on purpose.
@@ -20,18 +16,10 @@ case "$1" in
             done
         fi
         ;;
-    purge)
-        if [ -e "$MARKER" ] && [ -f "$SANE_DLL_CONF" ]; then
-            # remove exactly the two lines added by postinst
-            sed -i '/^brother4$/d; /^# added by brother-mfc1912wr$/d' "$SANE_DLL_CONF" || true
-        fi
-        rm -f "$MARKER"
-        rmdir "$STATE_DIR" 2>/dev/null || true
-        ;;
 esac
 
 # let udev forget the rule (it is already removed from disk at this point)
-if [ -d /run/udev/control ] && command -v udevadm >/dev/null 2>&1; then
+if [ -e /run/udev/control ] && command -v udevadm >/dev/null 2>&1; then
     udevadm control --reload >/dev/null 2>&1 || true
 fi
 

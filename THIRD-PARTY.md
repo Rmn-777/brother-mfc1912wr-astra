@@ -75,6 +75,7 @@ given under GPL version 2 or later, not under the Brother License Agreement.
 | `/opt/brother/Printers/MFC1910W/lpd/rawtobr3` | mfc1910wlpr | no |
 | `/opt/brother/Printers/MFC1910W/lpd/filter_MFC1910W` | mfc1910wlpr | no |
 | `/opt/brother/Printers/MFC1910W/lpd/psconvert2` | mfc1910wlpr | no |
+| `/opt/brother/Printers/MFC1910W/lpd/brprintconflsr3` | mfc1910wlpr | no |
 | `/opt/brother/Printers/MFC1910W/inf/brMFC1910Wfunc` | mfc1910wlpr | no |
 | `/opt/brother/Printers/MFC1910W/inf/brMFC1910Wrc` | mfc1910wlpr | no |
 | `/opt/brother/Printers/MFC1910W/inf/paperinf` | mfc1910wlpr | no |
@@ -113,5 +114,6 @@ Not needed for CUPS and SANE, and not included:
   programs have mode 0777 in the vendor package.
 - `brscan_gnetconfig` (a GTK2 graphical tool for network scanners).
 - The PC-FAX driver.
-- `braddprinter`, `brprintconflsr3`, `setupPrintcap`: tools of the old
-  lpr/lprng printing system.
+- `braddprinter`, `setupPrintcap`: tools of the old lpr/lprng printing system.
+  (`brprintconflsr3` from the same package is included: `brcupsconfig4` calls
+  it for every job to apply the settings of the job.)
